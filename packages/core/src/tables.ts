@@ -1,0 +1,201 @@
+/**
+ * Homy's data model. Each type is one Firestore collection under `homes/{homeId}/`.
+ * firestore.rules checks the same fields and limits on every write.
+ */
+
+/** Fields every stored document gets. Timestamps are ISO-8601 strings. */
+export interface SystemFields {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  /** Email of whoever last changed the document. */
+  updatedBy: string;
+}
+
+export type SystemField = keyof SystemFields;
+/** What callers pass when creating a document: any subset of the fields, the rest get defaults. */
+export type NewOf<T extends SystemFields> = Partial<Omit<T, SystemField>>;
+export type PatchOf<T extends SystemFields> = Partial<Omit<T, SystemField>>;
+
+/** The shared home itself: `homes/{homeId}`. */
+export interface Home {
+  id: string;
+  name: string;
+  /** Lower-case Google emails allowed in. Adding your partner's email here is how you invite them. */
+  memberEmails: string[];
+  ownerUid: string;
+  createdAt: string;
+}
+
+export const LIMITS = {
+  homeName: 80,
+  maxMembers: 10,
+  memberName: 80,
+  taskTitle: 200,
+  taskNotes: 5000,
+  maxTags: 20,
+  tagLength: 40,
+} as const;
+
+/** People sharing the home: `homes/{homeId}/members/{uid}`. Added when someone opens the home. */
+export interface Member extends SystemFields {
+  name: string;
+  email: string;
+  color: string;
+}
+
+export const MEMBER_DEFAULTS: Omit<Member, SystemField> = { name: '', email: '', color: '#7c6f64' };
+
+export const TASK_STATUSES = ['todo', 'doing', 'done'] as const;
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+
+export const TASK_PRIORITIES = ['low', 'medium', 'high'] as const;
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
+
+/** `homes/{homeId}/tasks/{taskId}` */
+export interface Task extends SystemFields {
+  title: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  /** Member email, or empty for "anyone". */
+  assignee: string;
+  /** YYYY-MM-DD */
+  dueDate: string | null;
+  tags: string[];
+  notes: string;
+  completedAt: string | null;
+}
+
+export const TASK_DEFAULTS: Omit<Task, SystemField> = {
+  title: '',
+  status: 'todo',
+  priority: 'medium',
+  assignee: '',
+  dueDate: null,
+  tags: [],
+  notes: '',
+  completedAt: null,
+};
+
+// ── Finances ────────────────────────────────────────────────────────────────
+// Money is stored as whole centavos (integers), always in BRL.
+
+export const CATEGORIES = [
+  { id: 'groceries', label: 'Groceries', icon: '🛒' },
+  { id: 'housing', label: 'Rent & housing', icon: '🏠' },
+  { id: 'utilities', label: 'Utilities', icon: '💡' },
+  { id: 'transport', label: 'Transport', icon: '🚗' },
+  { id: 'dining', label: 'Eating out', icon: '🍽️' },
+  { id: 'household', label: 'Household', icon: '🧺' },
+  { id: 'health', label: 'Health', icon: '💊' },
+  { id: 'fun', label: 'Fun', icon: '🎬' },
+  { id: 'travel', label: 'Travel', icon: '✈️' },
+  { id: 'other', label: 'Other', icon: '📦' },
+] as const;
+export type CategoryId = (typeof CATEGORIES)[number]['id'];
+export const CATEGORY_IDS = CATEGORIES.map((c) => c.id) as CategoryId[];
+
+export const TRANSACTION_KINDS = ['expense', 'settlement'] as const;
+export type TransactionKind = (typeof TRANSACTION_KINDS)[number];
+
+/**
+ * `homes/{homeId}/transactions/{id}`. An expense is split between members by the home's shares.
+ * A settlement is one person paying another back.
+ */
+export interface Transaction extends SystemFields {
+  kind: TransactionKind;
+  description: string;
+  amountCents: number;
+  category: CategoryId;
+  /** Email of who paid. */
+  paidBy: string;
+  /** Settlements only: email of who received the money. */
+  paidTo: string;
+  /** YYYY-MM-DD */
+  date: string;
+  /** Set when the expense came from marking a recurring bill as paid. */
+  billId: string;
+  notes: string;
+}
+
+export const TRANSACTION_DEFAULTS: Omit<Transaction, SystemField> = {
+  kind: 'expense',
+  description: '',
+  amountCents: 0,
+  category: 'other',
+  paidBy: '',
+  paidTo: '',
+  date: '1970-01-01',
+  billId: '',
+  notes: '',
+};
+
+/** `homes/{homeId}/budgets/{categoryId}`: a monthly spending limit for one category. */
+export interface Budget extends SystemFields {
+  category: CategoryId;
+  limitCents: number;
+}
+
+export const BUDGET_DEFAULTS: Omit<Budget, SystemField> = { category: 'other', limitCents: 0 };
+
+/** `homes/{homeId}/bills/{id}`: something paid every month (rent, internet…). */
+export interface Bill extends SystemFields {
+  name: string;
+  amountCents: number;
+  category: CategoryId;
+  /** Day of the month it's due (1–31; short months use their last day). */
+  dueDay: number;
+  /** Who usually pays it (email), or empty. */
+  payer: string;
+  active: boolean;
+  /** Months already paid, as YYYY-MM (the most recent 24 are kept). */
+  paidMonths: string[];
+}
+
+export const BILL_DEFAULTS: Omit<Bill, SystemField> = {
+  name: '',
+  amountCents: 0,
+  category: 'utilities',
+  dueDay: 10,
+  payer: '',
+  active: true,
+  paidMonths: [],
+};
+
+/** `homes/{homeId}/settings/finances`: home-wide finance settings. */
+export interface FinanceSettings extends SystemFields {
+  /** Percentage of each shared expense that each member (by email) pays, e.g. { a: 60, b: 40 }. */
+  shares: Record<string, number>;
+}
+
+export const FINANCE_SETTINGS_ID = 'finances';
+export const FINANCE_SETTINGS_DEFAULTS: Omit<FinanceSettings, SystemField> = { shares: {} };
+
+export const FINANCE_LIMITS = {
+  /** R$ 10 million, in centavos. */
+  maxAmountCents: 1_000_000_000,
+  description: 120,
+  notes: 2000,
+  billName: 80,
+  paidMonthsKept: 24,
+} as const;
+
+/** Collections inside a home, with their row type and defaults. New modules add an entry. */
+export interface CollectionTypes {
+  members: Member;
+  tasks: Task;
+  transactions: Transaction;
+  budgets: Budget;
+  bills: Bill;
+  settings: FinanceSettings;
+}
+export type CollectionName = keyof CollectionTypes;
+
+export const COLLECTION_DEFAULTS: { [K in CollectionName]: Omit<CollectionTypes[K], SystemField> } = {
+  members: MEMBER_DEFAULTS,
+  tasks: TASK_DEFAULTS,
+  transactions: TRANSACTION_DEFAULTS,
+  budgets: BUDGET_DEFAULTS,
+  bills: BILL_DEFAULTS,
+  settings: FINANCE_SETTINGS_DEFAULTS,
+};

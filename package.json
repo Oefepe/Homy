@@ -1,0 +1,25 @@
+{
+  "name": "homy",
+  "private": true,
+  "description": "Shared home organizer (tasks, finances, events, calendar, diet) on Firebase.",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @homy/web dev",
+    "dev:emulators": "firebase emulators:exec --only auth,firestore --ui \"pnpm --filter @homy/web dev --mode emulators\"",
+    "build": "pnpm --filter @homy/web build",
+    "preview": "pnpm --filter @homy/web preview",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r --filter !@homy/rules-tests test",
+    "test:rules": "pnpm --filter @homy/rules-tests test",
+    "release": "pnpm build && firebase deploy --only hosting,firestore",
+    "release:rules": "firebase deploy --only firestore"
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.34.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}

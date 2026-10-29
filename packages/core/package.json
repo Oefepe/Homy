@@ -1,0 +1,18 @@
+{
+  "name": "@homy/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Homy domain model: data types and pure business logic shared by the app and its tests.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}

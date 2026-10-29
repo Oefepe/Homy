@@ -1,0 +1,19 @@
+{
+  "name": "@homy/rules-tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tests for firestore.rules, run against the local Firestore emulator (needs Java).",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "firebase emulators:exec --only firestore --project demo-homy \"vitest run\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@homy/core": "workspace:*",
+    "@types/node": "^26.6.6",
+    "firebase": "^13.1.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}
