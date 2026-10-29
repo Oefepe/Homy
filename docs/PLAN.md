@@ -1,6 +1,6 @@
 # Homy: architecture and plan
 
-A Notion-style home organizer for two people: **tasks, finances, events, calendar and diet**.
+A Notion-style home organizer for two people: **tasks, finances, calendar (with events) and diet**.
 It's a web app on Firebase: Google sign-in, a Firestore database that syncs live between the two of you,
 and Firebase Hosting so it opens on laptops and phones. Everything runs on the free Spark plan.
 
@@ -19,6 +19,8 @@ and the free-tier estimate are in [FIREBASE_MIGRATION.md](FIREBASE_MIGRATION.md)
    homes/{homeId}                 name, memberEmails[], ownerUid, createdAt
    homes/{homeId}/members/{uid}   name, email, color
    homes/{homeId}/tasks/{id}      title, status, priority, assignee, dueDate, tags, notes, completedAt
+   homes/{homeId}/transactions, budgets, bills, settings   (finances)
+   homes/{homeId}/events/{id}     title, kind, date, endDate, startTime, endTime, location, people[], repeat, checklist[], notes
    (every document also has id, createdAt, updatedAt, updatedBy)
 ```
 
@@ -60,15 +62,14 @@ and the free-tier estimate are in [FIREBASE_MIGRATION.md](FIREBASE_MIGRATION.md)
 | M1 | Monorepo, data layer, Google sign-in, Tasks module (board, table, editing panel, filters), demo mode | ✅ Done (Docker + Sheets) |
 | M1.5 | **Move to Firebase**: Auth, Firestore + rules, Hosting, create/join home, invites | ✅ Done (deployed 2026-10-29) |
 | M2 | **Finances**: expenses in BRL, home-wide fixed split (Settings), who-owes-whom + settle up, monthly budgets per category, recurring bills (mark paid → expense), spending charts | ✅ Code done, deploy pending |
-| M3 | **Events**: events with date/time/place/notes, per-event checklists, yearly birthdays/anniversaries | Planned |
-| M4 | **Calendar**: month/week view aggregating events, task due dates, bills and meals | Planned |
+| M3+M4 | **Calendar (with events)**, merged into one module: month grid + agenda, events with date/time/end date/place/people/notes, weekly/monthly/yearly repeats (birthdays and anniversaries show the year count), per-event checklists; task due dates and bills appear on the same calendar; filter by person and by source; colour by person. Old /events links redirect to /calendar | ✅ Code done, deploy pending |
 | M5 | **Diet**: weekly meal plan, recipe library, shopping list generated from meals (can push items into Tasks) | Planned |
 | M6 | Polish: recurring tasks, task ordering within a column, installable PWA, keyboard shortcuts, CI (typecheck + tests + deploy preview), smaller bundle (lazy-load modules) | Planned |
 
 ### Open questions for later milestones
 
 - ~~Finances currency and splitting~~ Decided: BRL only, one home-wide percentage split.
-- **Calendar:** read-only aggregation in Homy, or also sync with Google Calendar? Syncing needs the Calendar
+- **Calendar:** meals join the calendar once Diet exists. Read-only aggregation in Homy, or also sync with Google Calendar? Syncing needs the Calendar
   API scope, and doing it in the background needs Cloud Functions, which require the paid Blaze plan.
 - **Diet:** track calories/macros, or only plan meals and shopping?
 - **Reminders** (email or push for due tasks) need server code, so they'd also need the Blaze plan.

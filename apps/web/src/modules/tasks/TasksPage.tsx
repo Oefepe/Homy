@@ -119,7 +119,7 @@ export function TasksPage() {
       {tasksQuery.isPending ? (
         <Spinner label="Loading tasks…" />
       ) : tasksQuery.isError && tasks.length === 0 ? (
-        <p className="error-text">{describeError(tasksQuery.error, ws.me.email)}</p>
+        <p className="error-text">{describeError(tasksQuery.error, ws.me.email, 'module')}</p>
       ) : view === 'board' ? (
         <TaskBoard tasks={visible} members={members} today={today} onOpen={open} onMove={changeStatus} onQuickAdd={quickAdd} />
       ) : (

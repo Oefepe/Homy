@@ -1,4 +1,4 @@
-import { BILL_DEFAULTS, TASK_DEFAULTS, TRANSACTION_DEFAULTS } from '@homy/core';
+import { BILL_DEFAULTS, EVENT_DEFAULTS, TASK_DEFAULTS, TRANSACTION_DEFAULTS } from '@homy/core';
 import {
   assertFails,
   assertSucceeds,
@@ -177,5 +177,50 @@ describe('tasks', () => {
     // updatedBy must be the person actually writing.
     await assertFails(updateDoc(doc(db, 'homes/h1/tasks/t1'), { title: 'Hi', updatedBy: BEN.email }));
     await assertFails(setDoc(doc(db, 'homes/h1/tasks/t9'), task('other-id', ANA.email)));
+  });
+});
+
+describe('events', () => {
+  const event = (id: string, by: string, over: Record<string, unknown> = {}) => ({
+    ...EVENT_DEFAULTS,
+    id,
+    title: 'Dinner at Ana’s parents',
+    date: '2026-11-07',
+    createdAt: NOW,
+    updatedAt: NOW,
+    updatedBy: by,
+    ...over,
+  });
+
+  it('accepts valid events from members only', async () => {
+    const db = as(BEN);
+    await assertSucceeds(setDoc(doc(db, 'homes/h1/events/e1'), event('e1', BEN.email)));
+    await assertSucceeds(
+      setDoc(
+        doc(db, 'homes/h1/events/e2'),
+        event('e2', BEN.email, {
+          kind: 'trip',
+          endDate: '2026-11-10',
+          startTime: '08:30',
+          endTime: '18:00',
+          people: [ANA.email, BEN.email],
+          repeat: 'yearly',
+          checklist: [{ id: 'c1', text: 'Passports', done: false }],
+        }),
+      ),
+    );
+    await assertFails(setDoc(doc(as(EVE), 'homes/h1/events/e3'), event('e3', EVE.email)));
+  });
+
+  it('rejects bad dates, times, kinds and repeats', async () => {
+    const db = as(ANA);
+    const bad = (id: string, over: Record<string, unknown>) => assertFails(setDoc(doc(db, `homes/h1/events/${id}`), event(id, ANA.email, over)));
+    await bad('a', { title: '' });
+    await bad('b', { date: '7/11/2026' });
+    await bad('c', { endDate: '2026-11-01' });
+    await bad('d', { startTime: '25:00' });
+    await bad('e', { endTime: '10:00' });
+    await bad('f', { kind: 'party' });
+    await bad('g', { repeat: 'daily' });
   });
 });

@@ -173,7 +173,7 @@ export function FinancesPage() {
       {txQuery.isPending ? (
         <Spinner label="Loading finances…" />
       ) : txQuery.isError ? (
-        <p className="error-text">{describeError(txQuery.error, ws.me.email)}</p>
+        <p className="error-text">{describeError(txQuery.error, ws.me.email, 'module')}</p>
       ) : tab === 'overview' ? (
         <div className="fin-grid">
           <section className="panel">

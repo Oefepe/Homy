@@ -180,6 +180,73 @@ export const FINANCE_LIMITS = {
   paidMonthsKept: 24,
 } as const;
 
+// ── Calendar ────────────────────────────────────────────────────────────────
+
+export const EVENT_KINDS = [
+  { id: 'event', label: 'Event', icon: '📌' },
+  { id: 'appointment', label: 'Appointment', icon: '🩺' },
+  { id: 'social', label: 'Social', icon: '🥂' },
+  { id: 'trip', label: 'Trip', icon: '🧳' },
+  { id: 'birthday', label: 'Birthday', icon: '🎂' },
+  { id: 'anniversary', label: 'Anniversary', icon: '💞' },
+  { id: 'reminder', label: 'Reminder', icon: '🔔' },
+] as const;
+export type EventKind = (typeof EVENT_KINDS)[number]['id'];
+export const EVENT_KIND_IDS = EVENT_KINDS.map((k) => k.id) as EventKind[];
+
+export const EVENT_REPEATS = ['none', 'weekly', 'monthly', 'yearly'] as const;
+export type EventRepeat = (typeof EVENT_REPEATS)[number];
+
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+/** `homes/{homeId}/events/{id}`: anything with a date: plans, appointments, birthdays, trips. */
+export interface CalendarEvent extends SystemFields {
+  title: string;
+  kind: EventKind;
+  /** First day, YYYY-MM-DD. For repeating events, the first occurrence. */
+  date: string;
+  /** Last day for events that span several days (YYYY-MM-DD), or null for one day. */
+  endDate: string | null;
+  /** HH:MM, or null for all-day. */
+  startTime: string | null;
+  /** HH:MM, or null. Only set when startTime is. */
+  endTime: string | null;
+  location: string;
+  /** Who it's for (emails). Empty means everyone. */
+  people: string[];
+  repeat: EventRepeat;
+  /** What to bring, book or do. */
+  checklist: ChecklistItem[];
+  notes: string;
+}
+
+export const EVENT_DEFAULTS: Omit<CalendarEvent, SystemField> = {
+  title: '',
+  kind: 'event',
+  date: '1970-01-01',
+  endDate: null,
+  startTime: null,
+  endTime: null,
+  location: '',
+  people: [],
+  repeat: 'none',
+  checklist: [],
+  notes: '',
+};
+
+export const EVENT_LIMITS = {
+  title: 120,
+  location: 200,
+  notes: 5000,
+  checklistItems: 50,
+  checklistText: 200,
+  people: 10,
+} as const;
+
 /** Collections inside a home, with their row type and defaults. New modules add an entry. */
 export interface CollectionTypes {
   members: Member;
@@ -188,6 +255,7 @@ export interface CollectionTypes {
   budgets: Budget;
   bills: Bill;
   settings: FinanceSettings;
+  events: CalendarEvent;
 }
 export type CollectionName = keyof CollectionTypes;
 
@@ -198,4 +266,5 @@ export const COLLECTION_DEFAULTS: { [K in CollectionName]: Omit<CollectionTypes[
   budgets: BUDGET_DEFAULTS,
   bills: BILL_DEFAULTS,
   settings: FINANCE_SETTINGS_DEFAULTS,
+  events: EVENT_DEFAULTS,
 };

@@ -1293,3 +1293,324 @@ code {
     min-width: 0;
   }
 }
+
+/* ── Calendar ───────────────────────────────────────────── */
+.page-wide {
+  max-width: 1400px;
+}
+.source-toggles {
+  display: inline-flex;
+  gap: 4px;
+}
+.chip-toggle {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.chip-toggle.on {
+  background: var(--bg-active);
+  color: var(--text);
+  border-color: transparent;
+}
+.cal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.cal-weekday {
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+.cal-cell {
+  min-height: 112px;
+  padding: 4px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cal-cell:hover {
+  background: var(--bg-hover);
+}
+.cal-cell.outside {
+  background: var(--bg-soft);
+}
+.cal-cell.outside .cal-daynum {
+  color: var(--muted);
+}
+.cal-cell.selected {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.cal-daynum {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.cal-cell.today .cal-daynum {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.cal-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cal-item {
+  --item-color: var(--muted);
+  display: block;
+  width: 100%;
+  border: 0;
+  border-left: 3px solid var(--item-color);
+  background: var(--bg-hover);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+  padding: 0 4px;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-item:hover {
+  background: var(--bg-active);
+}
+.cal-item.done .cal-item-text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.cal-item-time {
+  color: var(--muted);
+  margin-right: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.cal-more {
+  font-size: 12px;
+  color: var(--muted);
+  padding-left: 4px;
+}
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 10px 0 0;
+}
+.legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+.legend-shared {
+  background: var(--muted);
+}
+.day-panel {
+  position: sticky;
+  top: 16px;
+}
+.day-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.day-panel-head h2 {
+  margin: 0;
+}
+.agenda-day + .agenda-day {
+  margin-top: 16px;
+}
+.agenda-day h3 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+.agenda-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.agenda-item {
+  --item-color: var(--muted);
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  border-left: 3px solid var(--item-color);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.agenda-item:hover {
+  background: var(--bg-hover);
+}
+.agenda-item.done .agenda-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.agenda-time {
+  font-variant-numeric: tabular-nums;
+}
+.agenda-people {
+  display: inline-flex;
+  gap: 2px;
+}
+.day-panel .agenda-item {
+  grid-template-columns: 68px minmax(0, 1fr) auto;
+}
+
+/* Event drawer */
+.date-field,
+.time-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.props .input-time {
+  width: 110px;
+}
+.people-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.person-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  height: 28px;
+  padding: 0 10px 0 4px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.person-chip.on {
+  background: var(--bg-active);
+  color: var(--text);
+  border-color: transparent;
+}
+.checklist h3 {
+  font-size: 14px;
+  margin: 0 0 6px;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.checklist-items {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+.checklist-items li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.checklist-items li.done .input {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.checklist .input {
+  width: 100%;
+}
+
+@media (max-width: 1000px) {
+  .cal-layout {
+    grid-template-columns: 1fr;
+  }
+  .day-panel {
+    position: static;
+  }
+}
+@media (max-width: 640px) {
+  /* Small screens: dots in the grid, details in the day panel below. */
+  .cal-cell {
+    min-height: 56px;
+    align-items: center;
+    padding: 2px;
+  }
+  .cal-daynum {
+    align-self: center;
+  }
+  .cal-items {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+  }
+  .cal-item {
+    pointer-events: none;
+    width: 6px;
+    height: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--item-color);
+  }
+  .cal-item-text,
+  .cal-more {
+    display: none;
+  }
+  .cal-weekday {
+    padding: 4px 2px;
+    text-align: center;
+  }
+  .agenda-item,
+  .day-panel .agenda-item {
+    grid-template-columns: 1fr auto;
+  }
+  .agenda-time {
+    grid-column: 1 / -1;
+  }
+}

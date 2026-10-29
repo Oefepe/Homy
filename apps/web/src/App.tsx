@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './auth/AuthContext';
 import { AppLayout } from './layout/AppLayout';
 import { useStoredState } from './lib/storage';
 import { MODULES } from './modules/registry';
+import { CalendarPage } from './modules/calendar/CalendarPage';
 import { FinancesPage } from './modules/finances/FinancesPage';
 import { TasksPage } from './modules/tasks/TasksPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
@@ -39,6 +40,9 @@ function SignedIn({ uid, demo }: { uid: string; demo: boolean }) {
           <Route index element={<Navigate to="/tasks" replace />} />
           <Route path="tasks" element={<TasksPage />} />
           <Route path="finances" element={<FinancesPage />} />
+          <Route path="calendar" element={<CalendarPage />} />
+          {/* Events used to be a separate module; they now live in the calendar. */}
+          <Route path="events" element={<Navigate to="/calendar" replace />} />
           {MODULES.filter((m) => !m.ready).map((m) => (
             <Route key={m.id} path={m.path.slice(1)} element={<ComingSoonPage module={m} />} />
           ))}

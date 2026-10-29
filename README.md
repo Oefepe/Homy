@@ -1,6 +1,6 @@
 # Homy
 
-A Notion-style organizer for your home: **tasks, finances, events, calendar and diet**, shared between
+A Notion-style organizer for your home: **tasks, finances, calendar (with events) and diet**, shared between
 two people and synced live. Runs on Firebase (Google sign-in, Firestore, Hosting) on the free plan.
 
 - **Live app:** <https://homy-513116.web.app> (after the first `pnpm release`)

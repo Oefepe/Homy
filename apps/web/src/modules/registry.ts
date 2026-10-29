@@ -30,30 +30,13 @@ export const MODULES: ModuleInfo[] = [
     planned: [],
   },
   {
-    id: 'events',
-    path: '/events',
-    icon: '🎉',
-    label: 'Events',
-    ready: false,
-    summary: 'Plans, appointments and occasions.',
-    planned: [
-      'Events with date, time, place, people and notes',
-      'Checklists per event (what to bring, what to book)',
-      'Birthdays and anniversaries that repeat every year',
-    ],
-  },
-  {
     id: 'calendar',
     path: '/calendar',
     icon: '📅',
     label: 'Calendar',
-    ready: false,
-    summary: 'One view of everything with a date.',
-    planned: [
-      'Month and week views',
-      'Shows events, task due dates, bills and planned meals together',
-      'Colour by person; click a day to add something',
-    ],
+    ready: true,
+    summary: 'Events, birthdays, task due dates and bills in one place.',
+    planned: [],
   },
   {
     id: 'diet',

@@ -1,35 +1,7 @@
 import { FINANCE_LIMITS, type Bill, type CategoryId, type Member, type Transaction } from '@homy/core';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent } from 'react';
+import { DeleteButton, Drawer } from '../../ui/Drawer';
 import { AmountInput, CategorySelect, MemberSelect } from './fields';
-
-function Drawer({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div className="drawer-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside className="drawer" role="dialog" aria-modal="true" aria-label={label}>
-        {children}
-      </aside>
-    </div>
-  );
-}
-
-function DeleteButton({ onDelete }: { onDelete: () => void }) {
-  const [confirm, setConfirm] = useState(false);
-  return (
-    <button
-      type="button"
-      className={`btn btn-sm ${confirm ? 'btn-danger' : 'btn-ghost'}`}
-      onClick={() => (confirm ? onDelete() : setConfirm(true))}
-      onBlur={() => setConfirm(false)}
-    >
-      {confirm ? 'Click again to delete' : 'Delete'}
-    </button>
-  );
-}
 
 export type ExpenseDraft = Pick<Transaction, 'kind' | 'description' | 'amountCents' | 'category' | 'paidBy' | 'paidTo' | 'date' | 'notes'>;
 

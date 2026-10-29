@@ -189,6 +189,39 @@ service cloud.firestore {
         allow create, update: if isMember(homeId) && validBill(request.resource.data);
       }
 
+      // ── Calendar ──────────────────────────────────────────────────────────────
+
+      // Plans, appointments, birthdays, trips. Task due dates and bills show on the calendar too,
+      // but they stay in their own collections.
+      match /events/{eventId} {
+        function timeOrNull(value) {
+          return value == null || (value is string && value.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'));
+        }
+
+        function validEvent(data) {
+          return data.keys().hasOnly(['id', 'title', 'kind', 'date', 'endDate', 'startTime', 'endTime', 'location', 'people',
+              'repeat', 'checklist', 'notes', 'createdAt', 'updatedAt', 'updatedBy'])
+            && data.keys().hasAll(['id', 'title', 'kind', 'date', 'endDate', 'startTime', 'endTime', 'location', 'people',
+              'repeat', 'checklist', 'notes', 'createdAt', 'updatedAt', 'updatedBy'])
+            && data.id == eventId
+            && shortString(data.title, 120) && data.title.size() > 0
+            && data.kind in ['event', 'appointment', 'social', 'trip', 'birthday', 'anniversary', 'reminder']
+            && data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && isoDateOrNull(data.endDate) && (data.endDate == null || data.endDate >= data.date)
+            && timeOrNull(data.startTime) && timeOrNull(data.endTime)
+            && (data.startTime != null || data.endTime == null)
+            && shortString(data.location, 200)
+            && data.people is list && data.people.size() <= 10
+            && data.repeat in ['none', 'weekly', 'monthly', 'yearly']
+            && data.checklist is list && data.checklist.size() <= 50
+            && shortString(data.notes, 5000)
+            && validSystemFields(data);
+        }
+
+        allow read, delete: if isMember(homeId);
+        allow create, update: if isMember(homeId) && validEvent(request.resource.data);
+      }
+
       // Home-wide settings. Only "finances" for now: each member's percentage of shared expenses.
       match /settings/{settingId} {
         function validSettings(data) {

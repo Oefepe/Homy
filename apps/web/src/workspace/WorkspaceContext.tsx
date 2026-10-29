@@ -1,5 +1,6 @@
 import {
   BILL_DEFAULTS,
+  EVENT_DEFAULTS,
   DEMO_PARTNER,
   DEMO_USER,
   FINANCE_SETTINGS_ID,
@@ -12,6 +13,7 @@ import {
   toISODate,
   type Bill,
   type Budget,
+  type CalendarEvent,
   type FinanceSettings,
   type Home,
   type Member,
@@ -72,10 +74,25 @@ function demoWorkspace(): WorkspaceValue {
     { ...sys('groceries'), category: 'groceries', limitCents: 120000 },
     { ...sys('dining'), category: 'dining', limitCents: 30000 },
   ];
+  const event = (id: string, e: Partial<CalendarEvent>): CalendarEvent => ({ ...EVENT_DEFAULTS, ...sys(id), date: today, ...e });
+  const events: CalendarEvent[] = [
+    event('e1', { title: 'Dentist', kind: 'appointment', date: addDays(today, 3), startTime: '09:30', endTime: '10:15', location: 'Clínica Sorriso', people: [partner.email] }),
+    event('e2', { title: 'Dinner with friends', kind: 'social', date: addDays(today, 5), startTime: '20:00', location: 'Our place', checklist: [
+      { id: 'c1', text: 'Buy wine', done: true },
+      { id: 'c2', text: 'Clean the balcony', done: false },
+      { id: 'c3', text: 'Order dessert', done: false },
+    ] }),
+    event('e3', { title: 'Weekend at the beach', kind: 'trip', date: addDays(today, 9), endDate: addDays(today, 11), checklist: [
+      { id: 'c4', text: 'Book the pousada', done: true },
+      { id: 'c5', text: 'Sunscreen', done: false },
+    ] }),
+    event('e4', { title: 'Yoga', kind: 'event', date: addDays(today, -14), startTime: '07:00', endTime: '08:00', repeat: 'weekly', people: [me.email] }),
+    event('e5', { title: `${partner.name}'s birthday`, kind: 'birthday', date: `1994-${addDays(today, 16).slice(5)}`, repeat: 'yearly' }),
+  ];
   const settings: FinanceSettings[] = [{ ...sys(FINANCE_SETTINGS_ID), shares: { [me.email]: 60, [partner.email]: 40 } }];
 
   return {
-    store: memoryStore(DEMO_USER.email, { members: [me, partner], tasks, transactions, bills, budgets, settings }),
+    store: memoryStore(DEMO_USER.email, { members: [me, partner], tasks, transactions, bills, budgets, settings, events }),
     key: 'demo',
     title: 'Demo home',
     demo: true,
