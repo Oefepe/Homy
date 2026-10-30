@@ -1,6 +1,5 @@
 import {
   checklistProgress,
-  displayName,
   EVENT_KINDS,
   EVENT_LIMITS,
   type CalendarEvent,
@@ -11,7 +10,7 @@ import {
   type SystemField,
 } from '@homy/core';
 import { useState, type FormEvent } from 'react';
-import { Avatar } from '../../ui/Avatar';
+import { PeoplePicker } from '../../ui/PeoplePicker';
 import { DeleteButton, Drawer } from '../../ui/Drawer';
 
 export type EventDraft = Omit<CalendarEvent, SystemField>;
@@ -82,9 +81,6 @@ export function EventDrawer({ event, initial, members, onClose, onCreate, onUpda
     const yearly = (kind === 'birthday' || kind === 'anniversary') && draft.repeat === 'none';
     change(yearly ? { kind, repeat: 'yearly', startTime: null } : { kind });
   };
-
-  const togglePerson = (email: string) =>
-    change({ people: draft.people.includes(email) ? draft.people.filter((p) => p !== email) : [...draft.people, email] });
 
   const setChecklist = (checklist: ChecklistItem[], save = true) => change({ checklist }, save);
   const addItem = () => {
@@ -224,17 +220,7 @@ export function EventDrawer({ event, initial, members, onClose, onCreate, onUpda
 
           <dt>Who</dt>
           <dd>
-            <div className="people-picker" role="group" aria-label="Who">
-              {members.map((m) => {
-                const on = draft.people.includes(m.email);
-                return (
-                  <button key={m.id} type="button" className={`person-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => togglePerson(m.email)}>
-                    <Avatar member={m} size={18} /> {displayName(m)}
-                  </button>
-                );
-              })}
-            </div>
-            <span className="muted small">{draft.people.length === 0 ? 'Everyone' : 'Only the people selected'}</span>
+            <PeoplePicker members={members} value={draft.people} onChange={(people) => change({ people })} />
           </dd>
         </dl>
 

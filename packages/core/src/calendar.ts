@@ -1,6 +1,6 @@
 import { addDays, daysBetween } from './dates';
 import { addMonths, billDueDate, daysInMonth, formatBRL, monthOf } from './finances';
-import { EVENT_KINDS, type Bill, type CalendarEvent, type Task } from './tables';
+import { EVENT_KINDS, MEAL_SLOTS, MEAL_SLOT_IDS, type Bill, type CalendarEvent, type Meal, type Task } from './tables';
 
 export const eventKindInfo = (id: string) => EVENT_KINDS.find((k) => k.id === id) ?? EVENT_KINDS[0];
 
@@ -81,8 +81,8 @@ export function checklistProgress(event: Pick<CalendarEvent, 'checklist'>) {
 
 // ── Combined calendar ───────────────────────────────────────────────────────
 
-export type CalendarSource = 'event' | 'task' | 'bill';
-export const CALENDAR_SOURCES: CalendarSource[] = ['event', 'task', 'bill'];
+export type CalendarSource = 'event' | 'task' | 'bill' | 'meal';
+export const CALENDAR_SOURCES: CalendarSource[] = ['event', 'task', 'bill', 'meal'];
 
 /** One thing on one day range of the calendar: an event occurrence, a task due date or a bill due date. */
 export interface CalendarItem {
@@ -175,19 +175,38 @@ function billItems(bill: Bill, from: string, to: string): CalendarItem[] {
   return out;
 }
 
+function mealItem(meal: Meal): CalendarItem {
+  const slot = MEAL_SLOTS.find((s) => s.id === meal.slot) ?? MEAL_SLOTS[2];
+  return {
+    key: `meal:${meal.id}`,
+    source: 'meal',
+    id: meal.id,
+    title: meal.title,
+    icon: slot.icon,
+    date: meal.date,
+    end: meal.date,
+    startTime: null,
+    endTime: null,
+    people: meal.people,
+    done: false,
+    detail: slot.label,
+  };
+}
+
 /** All-day items first, then by start time, then events before tasks before bills. */
 export function compareItems(a: CalendarItem, b: CalendarItem): number {
   return (
     a.date.localeCompare(b.date) ||
     (a.startTime ?? '').localeCompare(b.startTime ?? '') ||
     CALENDAR_SOURCES.indexOf(a.source) - CALENDAR_SOURCES.indexOf(b.source) ||
+    (a.source === 'meal' ? MEAL_SLOT_IDS.indexOf(a.detail.toLowerCase() as never) - MEAL_SLOT_IDS.indexOf(b.detail.toLowerCase() as never) : 0) ||
     a.title.localeCompare(b.title)
   );
 }
 
-/** Everything with a date in [from, to]: events (with repeats), open and done tasks, active bills. */
+/** Everything with a date in [from, to]: events (with repeats), open and done tasks, active bills, planned meals. */
 export function calendarItems(
-  data: { events?: readonly CalendarEvent[]; tasks?: readonly Task[]; bills?: readonly Bill[] },
+  data: { events?: readonly CalendarEvent[]; tasks?: readonly Task[]; bills?: readonly Bill[]; meals?: readonly Meal[] },
   from: string,
   to: string,
 ): CalendarItem[] {
@@ -195,6 +214,7 @@ export function calendarItems(
   for (const e of data.events ?? []) items.push(...eventItems(e, from, to));
   for (const t of data.tasks ?? []) if (t.dueDate && t.dueDate >= from && t.dueDate <= to) items.push(taskItem(t));
   for (const b of data.bills ?? []) if (b.active) items.push(...billItems(b, from, to));
+  for (const m of data.meals ?? []) if (m.date >= from && m.date <= to) items.push(mealItem(m));
   return items.sort(compareItems);
 }
 
@@ -207,7 +227,8 @@ export interface CalendarFilter {
   sources: CalendarSource[];
 }
 
-export const DEFAULT_CALENDAR_FILTER: CalendarFilter = { person: 'all', sources: [...CALENDAR_SOURCES] };
+/** Meals are off by default: a full week plan would crowd the month view. */
+export const DEFAULT_CALENDAR_FILTER: CalendarFilter = { person: 'all', sources: ['event', 'task', 'bill'] };
 
 /** Items for one person include the ones for everyone. */
 export function filterItems(items: readonly CalendarItem[], filter: CalendarFilter): CalendarItem[] {

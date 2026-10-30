@@ -43,13 +43,8 @@ export const MODULES: ModuleInfo[] = [
     path: '/diet',
     icon: '🥗',
     label: 'Diet',
-    ready: false,
-    summary: 'Meal plans, recipes and groceries.',
-    planned: [
-      'Weekly meal plan (breakfast, lunch, dinner) per person',
-      'Recipe library with ingredients',
-      'Shopping list generated from the week’s meals',
-      'Optional calorie / macro tracking',
-    ],
+    ready: true,
+    summary: 'Week meal plan, recipes and the shopping list.',
+    planned: [],
   },
 ];

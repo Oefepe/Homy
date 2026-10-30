@@ -21,6 +21,9 @@ and the free-tier estimate are in [FIREBASE_MIGRATION.md](FIREBASE_MIGRATION.md)
    homes/{homeId}/tasks/{id}      title, status, priority, assignee, dueDate, tags, notes, completedAt
    homes/{homeId}/transactions, budgets, bills, settings   (finances)
    homes/{homeId}/events/{id}     title, kind, date, endDate, startTime, endTime, location, people[], repeat, checklist[], notes
+   homes/{homeId}/recipes/{id}    name, servings, ingredients[{name, quantity, unit}], steps, tags, prepMinutes, calories, url
+   homes/{homeId}/meals/{id}      date, slot, recipeId, title, servings, people[], notes
+   homes/{homeId}/shopping/{id}   name, quantity, unit, done
    (every document also has id, createdAt, updatedAt, updatedBy)
 ```
 
@@ -63,15 +66,15 @@ and the free-tier estimate are in [FIREBASE_MIGRATION.md](FIREBASE_MIGRATION.md)
 | M1.5 | **Move to Firebase**: Auth, Firestore + rules, Hosting, create/join home, invites | ✅ Done (deployed 2026-10-29) |
 | M2 | **Finances**: expenses in BRL, home-wide fixed split (Settings), who-owes-whom + settle up, monthly budgets per category, recurring bills (mark paid → expense), spending charts | ✅ Code done, deploy pending |
 | M3+M4 | **Calendar (with events)**, merged into one module: month grid + agenda, events with date/time/end date/place/people/notes, weekly/monthly/yearly repeats (birthdays and anniversaries show the year count), per-event checklists; task due dates and bills appear on the same calendar; filter by person and by source; colour by person. Old /events links redirect to /calendar | ✅ Code done, deploy pending |
-| M5 | **Diet**: weekly meal plan, recipe library, shopping list generated from meals (can push items into Tasks) | Planned |
+| M5 | **Diet**: week meal plan (breakfast/lunch/dinner/snack, per person, copy last week), recipe library (ingredients typed one per line, e.g. "200 g flour", scaled by servings), shared shopping list filled from the week's meals (merges amounts), optional calories per serving with daily totals; meals can be shown on the calendar | ✅ Code done, deploy pending |
 | M6 | Polish: recurring tasks, task ordering within a column, installable PWA, keyboard shortcuts, CI (typecheck + tests + deploy preview), smaller bundle (lazy-load modules) | Planned |
 
 ### Open questions for later milestones
 
 - ~~Finances currency and splitting~~ Decided: BRL only, one home-wide percentage split.
-- **Calendar:** meals join the calendar once Diet exists. Read-only aggregation in Homy, or also sync with Google Calendar? Syncing needs the Calendar
+- **Calendar:** read-only aggregation in Homy, or also sync with Google Calendar? Syncing needs the Calendar
   API scope, and doing it in the background needs Cloud Functions, which require the paid Blaze plan.
-- **Diet:** track calories/macros, or only plan meals and shopping?
+- ~~Diet: calories or only planning?~~ Decided: planning + shopping, with optional calories per recipe serving (no macros).
 - **Reminders** (email or push for due tasks) need server code, so they'd also need the Blaze plan.
 
 ## Known limits

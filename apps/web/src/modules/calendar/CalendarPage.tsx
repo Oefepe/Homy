@@ -27,6 +27,7 @@ import { Avatar } from '../../ui/Avatar';
 import { Spinner } from '../../ui/Screen';
 import { useMembers } from '../../workspace/collections';
 import { useWorkspace } from '../../workspace/WorkspaceContext';
+import { useMeals } from '../diet/api';
 import { useBills } from '../finances/api';
 import { useTasks } from '../tasks/api';
 import { useEventMutations, useEvents } from './api';
@@ -34,7 +35,7 @@ import { EventDrawer, type EventDraft } from './EventDrawer';
 
 type View = 'month' | 'agenda';
 
-const SOURCE_LABELS: Record<CalendarSource, string> = { event: 'Events', task: 'Tasks', bill: 'Bills' };
+const SOURCE_LABELS: Record<CalendarSource, string> = { event: 'Events', task: 'Tasks', bill: 'Bills', meal: 'Meals' };
 /** Weeks start on Sunday, as on Brazilian calendars. */
 const WEEK_START = 0;
 const MAX_IN_CELL = 3;
@@ -58,6 +59,7 @@ export function CalendarPage() {
   const eventsQuery = useEvents();
   const tasks = useTasks().data;
   const bills = useBills().data;
+  const meals = useMeals().data;
   const mut = useEventMutations();
   const [params, setParams] = useSearchParams();
   const [view, setView] = useStoredState<View>('homy.calendar.view', 'month');
@@ -74,8 +76,8 @@ export function CalendarPage() {
   const agendaEnd = addDays(today, agendaDays - 1);
   const to = [grid.at(-1)!, selected, agendaEnd].sort().at(-1)!;
   const items = useMemo(
-    () => filterItems(calendarItems({ events, tasks, bills }, from, to), filter),
-    [events, tasks, bills, from, to, filter],
+    () => filterItems(calendarItems({ events, tasks, bills, meals }, from, to), filter),
+    [events, tasks, bills, meals, from, to, filter],
   );
 
   // Drawer state lives in the URL so the back button closes it.
@@ -88,7 +90,8 @@ export function CalendarPage() {
   const openItem = (item: CalendarItem) => {
     if (item.source === 'event') setParams({ event: item.id });
     else if (item.source === 'task') navigate(`/tasks?task=${item.id}`);
-    else navigate(`/finances?bill=${item.id}`);
+    else if (item.source === 'bill') navigate(`/finances?bill=${item.id}`);
+    else navigate(`/diet?meal=${item.id}`);
   };
 
   const goToday = () => {
@@ -284,10 +287,10 @@ function ItemList({
             style={{ '--item-color': itemColor(item, members) } as CSSProperties}
             onClick={() => onOpen(item)}
           >
-            <span className="agenda-time muted small">{item.date !== item.end ? 'Multi-day' : timeLabel(item)}</span>
+            <span className="agenda-time muted small">{item.source === 'meal' ? item.detail : item.date !== item.end ? 'Multi-day' : timeLabel(item)}</span>
             <span className="agenda-title">
               <span aria-hidden>{item.icon}</span> {item.title}
-              {item.detail && <span className="muted small"> · {item.detail}</span>}
+              {item.detail && item.source !== 'meal' && <span className="muted small"> · {item.detail}</span>}
               {item.done && <span className="muted small"> · {item.source === 'bill' ? 'paid' : 'done'}</span>}
             </span>
             <span className="agenda-people">

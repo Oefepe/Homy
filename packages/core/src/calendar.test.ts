@@ -3,6 +3,7 @@ import {
   BILL_DEFAULTS,
   calendarItems,
   EVENT_DEFAULTS,
+  MEAL_DEFAULTS,
   filterItems,
   itemsOnDay,
   monthGrid,
@@ -100,5 +101,13 @@ describe('calendarItems', () => {
     const items = calendarItems({ events: [ev({ date: '2026-10-10', endDate: '2026-10-12' })] }, '2026-10-01', '2026-10-31');
     expect(itemsOnDay(items, '2026-10-11')).toHaveLength(1);
     expect(itemsOnDay(items, '2026-10-13')).toHaveLength(0);
+  });
+});
+
+describe('meals on the calendar', () => {
+  it('shows planned meals in slot order, after other things that day', () => {
+    const meal = (id: string, slot: 'breakfast' | 'dinner') => ({ ...MEAL_DEFAULTS, ...sys, id, slot, title: id, date: '2026-10-10' });
+    const items = calendarItems({ meals: [meal('Pizza', 'dinner'), meal('Oats', 'breakfast')], events: [ev({})] }, '2026-10-01', '2026-10-31');
+    expect(items.map((i) => i.title)).toEqual(['Dinner', 'Oats', 'Pizza']);
   });
 });

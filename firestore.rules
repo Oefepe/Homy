@@ -222,6 +222,75 @@ service cloud.firestore {
         allow create, update: if isMember(homeId) && validEvent(request.resource.data);
       }
 
+      // ── Diet ──────────────────────────────────────────────────────────────────
+
+      function servingsOk(value) {
+        return value is int && value >= 1 && value <= 50;
+      }
+
+      function quantityOrNull(value) {
+        return value == null || (value is number && value > 0 && value <= 100000);
+      }
+
+      match /recipes/{recipeId} {
+        function validRecipe(data) {
+          return data.keys().hasOnly(['id', 'name', 'servings', 'ingredients', 'steps', 'tags', 'prepMinutes', 'calories', 'url',
+              'createdAt', 'updatedAt', 'updatedBy'])
+            && data.keys().hasAll(['id', 'name', 'servings', 'ingredients', 'steps', 'tags', 'prepMinutes', 'calories', 'url',
+              'createdAt', 'updatedAt', 'updatedBy'])
+            && data.id == recipeId
+            && shortString(data.name, 120) && data.name.size() > 0
+            && servingsOk(data.servings)
+            && data.ingredients is list && data.ingredients.size() <= 60
+            && shortString(data.steps, 10000)
+            && data.tags is list && data.tags.size() <= 10
+            && (data.prepMinutes == null || (data.prepMinutes is int && data.prepMinutes >= 0 && data.prepMinutes <= 1440))
+            && (data.calories == null || (data.calories is int && data.calories >= 0 && data.calories <= 10000))
+            && shortString(data.url, 500)
+            && validSystemFields(data);
+        }
+
+        allow read, delete: if isMember(homeId);
+        allow create, update: if isMember(homeId) && validRecipe(request.resource.data);
+      }
+
+      match /meals/{mealId} {
+        function validMeal(data) {
+          return data.keys().hasOnly(['id', 'date', 'slot', 'recipeId', 'title', 'servings', 'people', 'notes',
+              'createdAt', 'updatedAt', 'updatedBy'])
+            && data.keys().hasAll(['id', 'date', 'slot', 'recipeId', 'title', 'servings', 'people', 'notes',
+              'createdAt', 'updatedAt', 'updatedBy'])
+            && data.id == mealId
+            && data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && data.slot in ['breakfast', 'lunch', 'dinner', 'snack']
+            && shortString(data.recipeId, 100)
+            && shortString(data.title, 120) && data.title.size() > 0
+            && servingsOk(data.servings)
+            && data.people is list && data.people.size() <= 10
+            && shortString(data.notes, 1000)
+            && validSystemFields(data);
+        }
+
+        allow read, delete: if isMember(homeId);
+        allow create, update: if isMember(homeId) && validMeal(request.resource.data);
+      }
+
+      match /shopping/{itemId} {
+        function validItem(data) {
+          return data.keys().hasOnly(['id', 'name', 'quantity', 'unit', 'done', 'createdAt', 'updatedAt', 'updatedBy'])
+            && data.keys().hasAll(['id', 'name', 'quantity', 'unit', 'done', 'createdAt', 'updatedAt', 'updatedBy'])
+            && data.id == itemId
+            && shortString(data.name, 120) && data.name.size() > 0
+            && quantityOrNull(data.quantity)
+            && shortString(data.unit, 20)
+            && data.done is bool
+            && validSystemFields(data);
+        }
+
+        allow read, delete: if isMember(homeId);
+        allow create, update: if isMember(homeId) && validItem(request.resource.data);
+      }
+
       // Home-wide settings. Only "finances" for now: each member's percentage of shared expenses.
       match /settings/{settingId} {
         function validSettings(data) {

@@ -4,6 +4,7 @@ import { AppLayout } from './layout/AppLayout';
 import { useStoredState } from './lib/storage';
 import { MODULES } from './modules/registry';
 import { CalendarPage } from './modules/calendar/CalendarPage';
+import { DietPage } from './modules/diet/DietPage';
 import { FinancesPage } from './modules/finances/FinancesPage';
 import { TasksPage } from './modules/tasks/TasksPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
@@ -41,6 +42,7 @@ function SignedIn({ uid, demo }: { uid: string; demo: boolean }) {
           <Route path="tasks" element={<TasksPage />} />
           <Route path="finances" element={<FinancesPage />} />
           <Route path="calendar" element={<CalendarPage />} />
+          <Route path="diet" element={<DietPage />} />
           {/* Events used to be a separate module; they now live in the calendar. */}
           <Route path="events" element={<Navigate to="/calendar" replace />} />
           {MODULES.filter((m) => !m.ready).map((m) => (

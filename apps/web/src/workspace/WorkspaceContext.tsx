@@ -1,6 +1,10 @@
 import {
   BILL_DEFAULTS,
   EVENT_DEFAULTS,
+  MEAL_DEFAULTS,
+  RECIPE_DEFAULTS,
+  SHOPPING_DEFAULTS,
+  weekStartOf,
   DEMO_PARTNER,
   DEMO_USER,
   FINANCE_SETTINGS_ID,
@@ -14,6 +18,9 @@ import {
   type Bill,
   type Budget,
   type CalendarEvent,
+  type Meal,
+  type Recipe,
+  type ShoppingItem,
   type FinanceSettings,
   type Home,
   type Member,
@@ -89,10 +96,34 @@ function demoWorkspace(): WorkspaceValue {
     event('e4', { title: 'Yoga', kind: 'event', date: addDays(today, -14), startTime: '07:00', endTime: '08:00', repeat: 'weekly', people: [me.email] }),
     event('e5', { title: `${partner.name}'s birthday`, kind: 'birthday', date: `1994-${addDays(today, 16).slice(5)}`, repeat: 'yearly' }),
   ];
+  const ing = (id: string, name: string, quantity: number | null, unit = '') => ({ id, name, quantity, unit });
+  const recipe = (id: string, r: Partial<Recipe>): Recipe => ({ ...RECIPE_DEFAULTS, ...sys(id), ...r });
+  const recipes: Recipe[] = [
+    recipe('r1', { name: 'Overnight oats', servings: 1, prepMinutes: 5, calories: 380, tags: ['breakfast', 'quick'], ingredients: [ing('i1', 'Rolled oats', 50, 'g'), ing('i2', 'Milk', 150, 'ml'), ing('i3', 'Banana', 1), ing('i4', 'Honey', 1, 'tsp')], steps: 'Mix everything in a jar the night before. Keep in the fridge.' }),
+    recipe('r2', { name: 'Lasagna', servings: 4, prepMinutes: 75, calories: 650, tags: ['comfort'], ingredients: [ing('i5', 'Pasta sheets', 250, 'g'), ing('i6', 'Ground beef', 500, 'g'), ing('i7', 'Tomato sauce', 2, 'can'), ing('i8', 'Mozzarella', 300, 'g'), ing('i9', 'Salt', null)] }),
+    recipe('r3', { name: 'Chicken salad', servings: 2, prepMinutes: 20, calories: 420, tags: ['quick', 'light'], ingredients: [ing('i10', 'Chicken breast', 300, 'g'), ing('i11', 'Lettuce', 1), ing('i12', 'Cherry tomatoes', 200, 'g'), ing('i13', 'Olive oil', null)] }),
+    recipe('r4', { name: 'Rice and beans', servings: 4, prepMinutes: 40, tags: ['brazilian'], ingredients: [ing('i14', 'Rice', 2, 'cup'), ing('i15', 'Black beans', 500, 'g'), ing('i16', 'Garlic', 3, 'clove'), ing('i17', 'Onion', 1)] }),
+  ];
+  const week = weekStartOf(today);
+  const meal = (id: string, day: number, m: Partial<Meal>): Meal => ({ ...MEAL_DEFAULTS, ...sys(id), date: addDays(week, day), ...m });
+  const meals: Meal[] = [
+    meal('m1', 1, { slot: 'breakfast', recipeId: 'r1', title: 'Overnight oats', servings: 1, people: [me.email] }),
+    meal('m2', 1, { slot: 'dinner', recipeId: 'r3', title: 'Chicken salad', servings: 2 }),
+    meal('m3', 2, { slot: 'lunch', recipeId: 'r4', title: 'Rice and beans', servings: 4, notes: 'Makes leftovers for Thursday' }),
+    meal('m4', 3, { slot: 'dinner', recipeId: 'r2', title: 'Lasagna', servings: 4 }),
+    meal('m5', 4, { slot: 'lunch', title: 'Leftovers', servings: 2 }),
+    meal('m6', 5, { slot: 'dinner', title: 'Eating out', servings: 2 }),
+  ];
+  const item = (id: string, s: Partial<ShoppingItem>): ShoppingItem => ({ ...SHOPPING_DEFAULTS, ...sys(id), ...s });
+  const shopping: ShoppingItem[] = [
+    item('s1', { name: 'Coffee', quantity: 500, unit: 'g' }),
+    item('s2', { name: 'Toilet paper', quantity: null }),
+    item('s3', { name: 'Eggs', quantity: 12, done: true }),
+  ];
   const settings: FinanceSettings[] = [{ ...sys(FINANCE_SETTINGS_ID), shares: { [me.email]: 60, [partner.email]: 40 } }];
 
   return {
-    store: memoryStore(DEMO_USER.email, { members: [me, partner], tasks, transactions, bills, budgets, settings, events }),
+    store: memoryStore(DEMO_USER.email, { members: [me, partner], tasks, transactions, bills, budgets, settings, events, recipes, meals, shopping }),
     key: 'demo',
     title: 'Demo home',
     demo: true,

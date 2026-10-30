@@ -1,4 +1,4 @@
-import { BILL_DEFAULTS, EVENT_DEFAULTS, TASK_DEFAULTS, TRANSACTION_DEFAULTS } from '@homy/core';
+import { BILL_DEFAULTS, EVENT_DEFAULTS, MEAL_DEFAULTS, RECIPE_DEFAULTS, SHOPPING_DEFAULTS, TASK_DEFAULTS, TRANSACTION_DEFAULTS } from '@homy/core';
 import {
   assertFails,
   assertSucceeds,
@@ -222,5 +222,28 @@ describe('events', () => {
     await bad('e', { endTime: '10:00' });
     await bad('f', { kind: 'party' });
     await bad('g', { repeat: 'daily' });
+  });
+});
+
+describe('diet', () => {
+  const sysBy = (id: string, by: string) => ({ id, createdAt: NOW, updatedAt: NOW, updatedBy: by });
+
+  it('accepts valid recipes, meals and shopping items from members only', async () => {
+    const db = as(ANA);
+    const recipe = { ...RECIPE_DEFAULTS, ...sysBy('r1', ANA.email), name: 'Lasagna', servings: 4, calories: 650, ingredients: [{ id: 'i1', name: 'Pasta', quantity: 250, unit: 'g' }] };
+    await assertSucceeds(setDoc(doc(db, 'homes/h1/recipes/r1'), recipe));
+    await assertSucceeds(setDoc(doc(db, 'homes/h1/meals/m1'), { ...MEAL_DEFAULTS, ...sysBy('m1', ANA.email), date: '2026-11-02', recipeId: 'r1', title: 'Lasagna' }));
+    await assertSucceeds(setDoc(doc(db, 'homes/h1/shopping/s1'), { ...SHOPPING_DEFAULTS, ...sysBy('s1', ANA.email), name: 'Milk', quantity: 1.5, unit: 'l' }));
+    await assertFails(setDoc(doc(as(EVE), 'homes/h1/shopping/s2'), { ...SHOPPING_DEFAULTS, ...sysBy('s2', EVE.email), name: 'Milk' }));
+  });
+
+  it('rejects bad servings, slots, quantities and calories', async () => {
+    const db = as(ANA);
+    const meal = { ...MEAL_DEFAULTS, ...sysBy('m2', ANA.email), date: '2026-11-02', title: 'Soup' };
+    await assertFails(setDoc(doc(db, 'homes/h1/meals/m2'), { ...meal, servings: 0 }));
+    await assertFails(setDoc(doc(db, 'homes/h1/meals/m2'), { ...meal, slot: 'brunch' }));
+    await assertFails(setDoc(doc(db, 'homes/h1/meals/m2'), { ...meal, title: '' }));
+    await assertFails(setDoc(doc(db, 'homes/h1/shopping/s3'), { ...SHOPPING_DEFAULTS, ...sysBy('s3', ANA.email), name: 'Milk', quantity: -1 }));
+    await assertFails(setDoc(doc(db, 'homes/h1/recipes/r2'), { ...RECIPE_DEFAULTS, ...sysBy('r2', ANA.email), name: 'Cake', calories: 12.5 }));
   });
 });
